@@ -1,9 +1,10 @@
-/*<!DOCTYPE html > */
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>All-in-One-converter </title>
+  <link rel="icon" href="data:," />
+  <title>Photo Sheet Studio</title>
 
   <style>
     /* ---------- Styles (keeps same look as your original) ---------- */
@@ -173,15 +174,304 @@
         background-color:  #95a5a6 !important; color: white !important; border-color: #2ecc71 !important;
         text-align: center; font-weight: bold !important; border-width: 2px !important;
     }
+
+    :root {
+      color-scheme: dark;
+      --ink: #edf4ff;
+      --muted: #9cacc6;
+      --surface: rgba(15, 24, 43, .94);
+      --surface-raised: #17243b;
+      --line: rgba(168, 190, 226, .18);
+      --accent: #56e0c3;
+      --accent-strong: #0fb99a;
+      --violet: #9b8cff;
+    }
+
+    body, body.bg-image, body.bg-gradient {
+      min-height: 100vh;
+      padding: 28px clamp(16px, 4vw, 56px) 48px;
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(ellipse at 12% 0%, rgba(80, 111, 211, .24), transparent 38%),
+                  radial-gradient(ellipse at 90% 24%, rgba(18, 188, 160, .13), transparent 36%),
+                  #080e1b !important;
+      transition: background .35s ease;
+    }
+    body.bg-gradient {
+      background: radial-gradient(ellipse at 12% 0%, rgba(155, 140, 255, .30), transparent 40%),
+                  radial-gradient(ellipse at 92% 18%, rgba(255, 104, 151, .17), transparent 36%),
+                  #0a0c1a !important;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: .16;
+      background-image: linear-gradient(rgba(179, 199, 236, .12) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(179, 199, 236, .12) 1px, transparent 1px);
+      background-size: 46px 46px;
+      mask-image: linear-gradient(to bottom, black, transparent 75%);
+    }
+
+    .app-header {
+      width: min(1180px, 100%);
+      margin: 0 auto 34px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      animation: rise-in .55s ease both;
+    }
+    .header-actions { display: flex; align-items: center; gap: 12px; }
+    .brand-lockup { display: flex; align-items: center; gap: 14px; }
+    .brand-mark {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(86, 224, 195, .4);
+      border-radius: 15px;
+      color: var(--accent);
+      background: linear-gradient(145deg, rgba(86, 224, 195, .18), rgba(155, 140, 255, .17));
+      box-shadow: 0 8px 30px rgba(37, 212, 181, .12), inset 0 1px rgba(255,255,255,.12);
+      font-size: 23px;
+    }
+    .brand-copy h1 { margin: 0; font-size: clamp(20px, 3vw, 27px); letter-spacing: -.045em; }
+    .brand-copy p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+    .privacy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: #c5d5ec;
+      background: rgba(16, 26, 46, .72);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .privacy-pill::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+    .header-upload-button {
+      padding: 12px 17px;
+      border: 1px solid rgba(86,224,195,.45);
+      border-radius: 12px;
+      color: #071712;
+      background: linear-gradient(105deg, var(--accent), #8af0dc);
+      box-shadow: 0 8px 26px rgba(37,212,181,.14);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .header-upload-button:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(37,212,181,.22); }
+    #page-wrapper { box-sizing: border-box; align-items: center; width: min(1180px, 100%); margin: 0 auto; gap: 22px; }
+    .a4-page, .a5-page, .a6-page, .us-letter-page {
+      overflow: hidden;
+      border: 1px solid rgba(203, 218, 243, .42);
+      border-radius: 5px;
+      box-shadow: 0 26px 80px rgba(0, 0, 0, .48), 0 0 0 8px rgba(255,255,255,.025);
+      animation: paper-in .4s ease both;
+    }
+
+    .controls {
+      width: 360px;
+      max-width: min(360px, calc(100vw - 76px));
+      box-sizing: border-box;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      color: var(--ink);
+      text-align: left;
+      background: var(--surface);
+      box-shadow: 0 24px 70px rgba(0,0,0,.42), inset 0 1px rgba(255,255,255,.06);
+      backdrop-filter: blur(20px);
+    }
+    .controls-panel-container { top: 24px; right: 24px; transition: right .28s ease; }
+    .controls-panel-container.hidden { right: -364px; }
+    #toggle-controls-btn {
+      top: 10px;
+      left: -53px;
+      width: 48px;
+      height: 48px;
+      border: 1px solid var(--line);
+      border-right: 0;
+      border-radius: 14px 0 0 14px;
+      color: var(--accent);
+      background: #101a2d;
+      box-shadow: -8px 8px 24px rgba(0,0,0,.18);
+    }
+    #toggle-bg-btn {
+      top: auto;
+      bottom: 24px;
+      left: 24px;
+      padding: 11px 15px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--ink);
+      background: #101a2d;
+      box-shadow: 0 10px 30px rgba(0,0,0,.28);
+      font: inherit;
+      font-size: 12px;
+      transition: transform .2s ease, border-color .2s ease;
+    }
+    #toggle-bg-btn:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .controls h4 { margin: 17px 0 7px; color: #dce8fa; font-size: 12px; letter-spacing: .07em; text-transform: uppercase; }
+    .controls > #controls-content > h4:first-of-type { margin-top: 12px; }
+    .controls button, .controls select, .controls input[type="number"] {
+      min-height: 42px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--ink);
+      background: var(--surface-raised);
+      font: inherit;
+      font-size: 13px;
+      transition: border-color .18s ease, transform .18s ease, background .18s ease;
+    }
+    .controls button { cursor: pointer; font-weight: 650; }
+    .controls button:hover { transform: translateY(-1px); border-color: rgba(86,224,195,.65); }
+    .controls input[type="number"]:focus, .controls select:focus, .controls button:focus-visible {
+      outline: 2px solid rgba(86,224,195,.48);
+      outline-offset: 2px;
+    }
+    .controls label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 7px 0;
+      color: #c4d2e8;
+      font-size: 12px;
+    }
+    .controls label input[type="checkbox"] { width: auto; margin: 0; accent-color: var(--accent-strong); }
+    .controls input[type="color"] { height: 42px; border-radius: 10px; }
+    .controls input[type="range"] { accent-color: var(--accent-strong); }
+    .controls > #controls-content > div[style*="background-color: #f0f8ff"] {
+      padding: 12px !important;
+      border: 1px solid var(--line) !important;
+      border-radius: 13px !important;
+      color: var(--ink) !important;
+      background: rgba(255,255,255,.035) !important;
+    }
+    .controls .small-note, #controls-content p { color: var(--muted) !important; line-height: 1.55; }
+    #togglePaperBtn, #paper-size-select, #photo-size-select, #layout-select, #duplicate-count,
+    #custom-cols, #custom-rows, .controls button[onclick="resetGrid()"],
+    #apply-border-btn, #print-btn, #multi-upload-btn, #single-upload-btn {
+      border: 1px solid var(--line) !important;
+      border-radius: 10px !important;
+      color: var(--ink) !important;
+      background: var(--surface-raised) !important;
+      text-align: left;
+      font-weight: 600 !important;
+      -webkit-appearance: auto !important;
+      appearance: auto !important;
+    }
+    #togglePaperBtn, #apply-border-btn { color: #071712 !important; background: var(--accent) !important; }
+    #multi-upload-btn { color: #091b20 !important; background: linear-gradient(105deg, var(--accent), #8af0dc) !important; }
+    #single-upload-btn { border-color: rgba(155,140,255,.4) !important; background: rgba(155,140,255,.17) !important; }
+    #print-btn { color: white !important; background: linear-gradient(105deg, #586fe0, #8b75f6) !important; }
+    #apply-border-btn { background: linear-gradient(105deg, var(--accent), #8af0dc) !important; }
+    .box { color: #718198; background: #f8fafc; transition: outline-color .16s ease, box-shadow .16s ease; }
+    .box.selected { outline: 2px solid #12c9aa; box-shadow: 0 0 0 3px rgba(18,201,170,.3); }
+    .box-image { image-rendering: auto; }
+    body.drag-over::after {
+      content: "Drop photos to add them";
+      position: fixed;
+      z-index: 30000;
+      inset: 14px;
+      display: grid;
+      place-items: center;
+      border: 2px dashed var(--accent);
+      border-radius: 24px;
+      color: white;
+      background: rgba(7, 17, 31, .82);
+      font-size: clamp(24px, 5vw, 42px);
+      font-weight: 700;
+      pointer-events: none;
+    }
+    .modal { background: rgba(3, 8, 18, .78); backdrop-filter: blur(9px); }
+    .modal-content {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      color: var(--ink);
+      background: #101a2d;
+      box-shadow: 0 30px 100px rgba(0,0,0,.5);
+    }
+    .modal-content h3 { margin-top: 4px; letter-spacing: -.02em; }
+    .editor-canvas-frame { border: 1px solid var(--line); border-radius: 12px; background: #080e1b; touch-action: none; }
+    .editor-controls { min-width: 250px; flex: 1; }
+    .editor-controls label { display: block; margin: 12px 0; color: #c4d2e8; font-size: 13px; }
+    .editor-controls input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .editor-controls button { border-radius: 9px !important; font: inherit; font-size: 13px; cursor: pointer; }
+    #delete-btn, #replace-btn, #save-edit-btn, #close-modal-btn {
+      padding: 10px 12px !important;
+      border: 1px solid var(--line) !important;
+      color: var(--ink) !important;
+      background: var(--surface-raised) !important;
+    }
+    #save-edit-btn { color: #071712 !important; background: var(--accent) !important; }
+    #delete-btn { border-color: rgba(255,108,128,.35) !important; color: #ff9aab !important; }
+    @keyframes rise-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes paper-in { from { opacity: .65; transform: translateY(8px) scale(.995); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @media (max-width: 640px) {
+      body, body.bg-image, body.bg-gradient { padding: 22px 14px 76px; }
+      .app-header { align-items: flex-start; margin-bottom: 26px; }
+      .header-actions { align-items: flex-start; flex-wrap: wrap; }
+      .brand-mark { width: 42px; height: 42px; border-radius: 13px; }
+      .privacy-pill { padding: 8px 10px; font-size: 10px; }
+      .header-upload-button { align-self: flex-start; }
+      #page-wrapper { align-items: flex-start; overflow-x: auto; padding: 8px; width: calc(100% + 28px); margin-left: -14px; }
+      .controls-panel-container { right: 14px; }
+      .controls-panel-container.hidden { right: calc(0px - min(360px, calc(100vw - 76px)) - 4px); }
+      #toggle-controls-btn { left: -53px; }
+      #toggle-bg-btn { bottom: 14px; left: 14px; }
+      .modal-content { margin: 5% auto; width: calc(100% - 28px); padding: 16px; }
+    }
+    @media (max-width: 420px) {
+      .app-header { flex-direction: column; gap: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+    @media print {
+      body, body.bg-image, body.bg-gradient { padding: 0; background: #fff !important; }
+      body::before, .app-header { display: none !important; }
+      #page-wrapper { align-items: flex-start; width: 100%; margin: 0; }
+      .a4-page, .a5-page, .a6-page, .us-letter-page { border: 0; border-radius: 0; }
+    }
   </style>
 </head>
 <body class="bg-image">
 
-  <button id="toggle-bg-btn">💧 Show/Hide</button>
+  <header class="app-header">
+    <div class="brand-lockup">
+      <div class="brand-mark" aria-hidden="true">▦</div>
+      <div class="brand-copy">
+        <h1>Photo Sheet Studio</h1>
+        <p>Arrange, edit, and print photo sheets with precision.</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="privacy-pill">Free to use · No account · Photos stay on your device</span>
+      <button id="header-upload-btn" class="header-upload-button" type="button">＋ Add photos</button>
+    </div>
+  </header>
+
+  <button id="toggle-bg-btn">✦ Switch to violet</button>
 
   <div id="controls-panel-container" class="controls-panel-container hidden">
+    <button id="toggle-controls-btn">☰</button>
     <div class="controls">
-      <button id="toggle-controls-btn">☰</button> <div id="controls-content">
+      <div id="controls-content">
         <button id="togglePaperBtn">Show Screen Paper</button>
 
         <h4>📄 Paper Size:</h4>
@@ -446,7 +736,7 @@ function createPage(pageIndex){
     box.style.height = `${currentPhotoHeight}mm`;
     box.style.border = '0pt solid black';
     box.dataset.userBorderStyle = '0pt solid black';
-    box.innerHTML = `<img class="box-image" id="box-img-${pageIndex}-${i}" src="" alt="Photo" crossorigin="anonymous"><span>${i}</span>`;
+    box.innerHTML = `<img class="box-image" id="box-img-${pageIndex}-${i}" src="" alt="Photo" crossorigin="anonymous" decoding="async"><span>${i}</span>`;
     box.addEventListener('click', boxClickHandler);
     box.addEventListener('dblclick', boxDoubleClickHandler);
     gridContainer.appendChild(box);
@@ -783,9 +1073,9 @@ zoomRange.addEventListener('input', ()=>{
   const newLeft = centerX - imgCenterX * newScale; const newTop = centerY - imgCenterY * newScale;
   editingState.scale = newScale; editingState.posX = newLeft; editingState.posY = newTop; applyEditorTransform();
 });
-editorImg.addEventListener('mousedown', (e)=>{ e.preventDefault(); editingState.isDragging = true; editorImg.style.cursor = 'grabbing'; editingState.dragStart = { x:e.clientX, y:e.clientY }; editingState.imgOffsetOnDragStart = { x:editingState.posX, y:editingState.posY }; });
-window.addEventListener('mousemove', (e)=>{ if(!editingState.isDragging) return; const dx = e.clientX - editingState.dragStart.x; const dy = e.clientY - editingState.dragStart.y; editingState.posX = editingState.imgOffsetOnDragStart.x + dx; editingState.posY = editingState.imgOffsetOnDragStart.y + dy; applyEditorTransform(); });
-window.addEventListener('mouseup', ()=>{ editingState.isDragging = false; editorImg.style.cursor = 'grab'; });
+editorImg.addEventListener('pointerdown', (e)=>{ e.preventDefault(); editingState.isDragging = true; editorImg.style.cursor = 'grabbing'; editingState.dragStart = { x:e.clientX, y:e.clientY }; editingState.imgOffsetOnDragStart = { x:editingState.posX, y:editingState.posY }; });
+window.addEventListener('pointermove', (e)=>{ if(!editingState.isDragging) return; const dx = e.clientX - editingState.dragStart.x; const dy = e.clientY - editingState.dragStart.y; editingState.posX = editingState.imgOffsetOnDragStart.x + dx; editingState.posY = editingState.imgOffsetOnDragStart.y + dy; applyEditorTransform(); });
+window.addEventListener('pointerup', ()=>{ editingState.isDragging = false; editorImg.style.cursor = 'grab'; });
 function updateBrightnessContrastFromSliders(){ editingState.brightness = Number(brightnessSlider.value)/100; editingState.contrast = Number(contrastSlider.value)/100; applyEditorTransform(); }
 brightnessSlider.addEventListener('input', updateBrightnessContrastFromSliders); contrastSlider.addEventListener('input', updateBrightnessContrastFromSliders);
 
@@ -878,15 +1168,12 @@ function togglePaper(){
 }
 function toggleBackground(){
   document.body.classList.toggle('bg-image'); document.body.classList.toggle('bg-gradient');
-  document.getElementById('toggle-bg-btn').textContent = document.body.classList.contains('bg-image') ? '💧 Show Gradient Background' : '🌈 Show Background Image';
+  document.getElementById('toggle-bg-btn').textContent = document.body.classList.contains('bg-image') ? '✦ Switch to violet' : '✦ Switch to teal';
 }
 
 /* ---------- Initialization (Updated for Live Update, Paste, and Drag-Drop) ---------- */
 document.addEventListener('DOMContentLoaded', ()=>{
-  // initial hide pages
-  const allPages = document.querySelectorAll('.a4-page, .a5-page, .a6-page, .us-letter-page');
-  allPages.forEach(p=>p.classList.add('hidden'));
-  document.getElementById('togglePaperBtn').textContent = 'Show Screen Paper';
+  document.getElementById('togglePaperBtn').textContent = 'Hide Screen Paper';
 
   // bind control toggles
   document.getElementById('toggle-controls-btn').addEventListener('click', toggleControls);
@@ -922,6 +1209,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   const multiFileInput = document.getElementById('multi-file-input');
   const singleFileInput = document.getElementById('single-file-input');
 
+  document.getElementById('header-upload-btn').addEventListener('click', ()=> multiFileInput.click());
   document.getElementById('multi-upload-btn').addEventListener('click', ()=> multiFileInput.click());
   document.getElementById('single-upload-btn').addEventListener('click', ()=> singleFileInput.click());
 
